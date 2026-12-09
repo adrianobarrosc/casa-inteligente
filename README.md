@@ -14,7 +14,7 @@ Painel de controle da casa inteligente, com a **Sala** e o **Quarto**. Por enqua
 | Quarto | Ar-condicionado | Controle Inteligente Positivo |
 | Quarto | Extensão inteligente: abajur (lâmpada inteligente Positivo), umidificador, carregamento rápido e portas USB | Coibeu Smart |
 
-O painel tem uma planta baixa que reage aos comandos, duas cenas (Cinema: soundbar e Apple TV 4K; Dormir: ar e abajur no brilho mínimo, luz amarelada), consumo estimado em watts, a atividade recente e um monitor de internet. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
+O painel tem uma planta baixa que reage aos comandos, duas cenas (Cinema: soundbar e Apple TV 4K; Dormir: ar e abajur no brilho mínimo, luz amarelada), a atividade recente e um monitor de internet. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
 
 ## Monitor de internet
 
@@ -60,7 +60,7 @@ O app abre em tela cheia e funciona mesmo sem internet, porque o `sw.js` guarda 
 
 No `index.html`, dentro do `<script>`:
 
-- `DEVS` lista os aparelhos de cada cômodo (nome, tipo, app que controla e consumo típico em watts).
+- `DEVS` lista os aparelhos de cada cômodo (nome, tipo e app que controla).
 - `DEF` é o estado inicial de cada aparelho.
 - `SCENES` define as cenas e o que cada uma liga ou desliga.
 

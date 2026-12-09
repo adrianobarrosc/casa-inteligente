@@ -20,9 +20,9 @@
 /* VOICE everyday tool, calm and precise like a wall-mounted home controller
    IDEA the tablet panel by the front door: a live floor plan you can read at a glance
    PICTURE a top-down floor plan of Sala and Quarto where lights glow, curtains slide, the TV and AC switch on
-   COLOUR steel panel ground, white device cards, black ink for "on", warm lamp yellow in the plan, red for energy
+   COLOUR steel panel ground, white device cards, black ink for "on", warm lamp yellow in the plan, red accent
    TYPE Inter Tight 700 for titles and readouts + Inter for text
-   LAYOUT laptop: plan 62% beside scenes and energy; rooms side by side below. phone: title, plan, scenes, rooms stacked */
+   LAYOUT laptop: plan 62% beside scenes and activity; internet band; rooms side by side below. phone: title, plan, scenes, rooms stacked */
 :root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0d0f11,#eef1f3);--muted:light-dark(#56616b,#9aa5ae);--line:light-dark(#c2c9cf,#30363c);--floor:light-dark(#f3f5f7,#262b30);--wall:light-dark(#0d0f11,#cfd6dc);--furn:light-dark(#dde2e6,#353b41);--red:#e8251a;--lamp:#ffcf5a;--cool:#3d8fe0;--on:light-dark(#0d0f11,#eef1f3);--onink:light-dark(#ffffff,#0d0f11);--shade:light-dark(rgba(20,28,38,.34),rgba(0,0,0,.55))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -41,8 +41,6 @@ h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .plan{position:relative;padding:10px;overflow:hidden;display:flex;flex-direction:column}
 .pbox{position:relative}
-.acts{padding:12px 8px 4px}
-.acts h3{font-size:15px}
 .plan svg{display:block;width:100%;height:auto}
 .tag{position:absolute;transform:translateY(-50%);display:flex;gap:8px;align-items:baseline;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;color:var(--ink);font-family:inherit}
 .tag b{font-family:"Inter Tight";font-size:15px}
@@ -55,11 +53,8 @@ h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
 .scene:hover{border-color:var(--ink)}
 .scene.act{background:var(--on);color:var(--onink);border-color:var(--on)}
 .scene.act small{color:inherit;opacity:.75}
-.energy{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 32px;align-items:start}
-.energy .bars{margin-top:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
 .bcol{display:grid;gap:8px}
-@media(max-width:760px){.energy,.energy .bars{grid-template-columns:minmax(0,1fr)}}
-.big{font-family:"Inter Tight";font-weight:700;font-size:clamp(40px,5vw,56px);line-height:1;letter-spacing:-.03em;margin:10px 0 4px;white-space:nowrap}
+@media(max-width:760px){.big{font-family:"Inter Tight";font-weight:700;font-size:clamp(40px,5vw,56px);line-height:1;letter-spacing:-.03em;margin:10px 0 4px;white-space:nowrap}
 .big small{font-size:20px;color:var(--muted);margin-left:4px}
 .sub{color:var(--muted);font-size:14px}
 .bars{margin-top:14px;display:grid;gap:8px}
@@ -113,23 +108,26 @@ button:focus-visible,input:focus-visible,.tag:focus-visible{outline:3px solid va
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.rooms{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.side{display:flex}.tag{font-size:12px;padding:3px 8px}.tag b{font-size:13px}.tag span{display:none}.card{padding:14px}}
-.nhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.nhead h2{margin-right:auto}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
 .dot.ok{background:#1f9d55}
 .dot.bad{background:var(--red)}
+.nl{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.nst{display:flex;align-items:center;gap:8px}
 #n-state{font-weight:600;font-size:15px}
-.nfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.nfig div{background:var(--floor);border-radius:12px;padding:8px 10px}
+.nfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nfig div{background:var(--floor);border-radius:12px;padding:12px 14px}
 .nfig small{display:block;color:var(--muted);font-size:13px}
-.nfig b{font-family:"Inter Tight";font-size:clamp(22px,2.4vw,28px);line-height:1.1;font-variant-numeric:tabular-nums}
+.nfig b{font-family:"Inter Tight";font-size:clamp(24px,3vw,36px);line-height:1.1;font-variant-numeric:tabular-nums}
 .nfig i{font-style:normal;color:var(--muted);font-size:13px;margin-left:3px}
-.net{flex:1;display:flex;flex-direction:column}
-.spark{display:flex;align-items:flex-end;gap:4px;height:40px;flex:1;min-height:40px;margin-top:4px}
-.scap{margin-top:12px;font-size:13px}
+.net{margin-top:16px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1fr);gap:16px 28px;align-items:center}
+.acts{flex:1}
+.acts .log{margin-top:10px}
+@media(max-width:900px){.net{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.nsp{grid-column:1/-1}}
+@media(max-width:600px){.net{grid-template-columns:minmax(0,1fr)}}
+.spark{display:flex;align-items:flex-end;gap:4px;height:72px;margin-top:6px}
+.scap{font-size:13px}
 .spark span{flex:1;background:var(--ink);opacity:.14;border-radius:3px 3px 0 0;min-height:3px}
 .spark span:last-child{opacity:.85}
-.nfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
 .net.testing .nfig b{opacity:.45}
 .app{font-size:13px!important;color:var(--muted)}
 .ext{border-top:1px solid var(--line);margin-top:4px;padding:14px 14px 0;margin-inline:-6px;background:var(--floor);border-radius:14px}
@@ -204,7 +202,6 @@ button:focus-visible,input:focus-visible,.tag:focus-visible{outline:3px solid va
       </svg>
       <button class="tag" style="left:5%;top:13%" data-go="sala"><b>Sala</b><span id="tag-sala"></span></button>
       <button class="tag" style="left:65%;top:13%" data-go="quarto"><b>Quarto</b><span id="tag-quarto"></span></button></div>
-      <div class="acts"><h3>Atividade recente</h3><ul class="log" id="log"></ul></div>
     </div>
 
     <div class="side">
@@ -212,26 +209,27 @@ button:focus-visible,input:focus-visible,.tag:focus-visible{outline:3px solid va
         <h2>Cenas</h2>
         <div class="scenes" id="scenes"></div>
       </div>
-      <div class="card net" id="net">
-        <div class="nhead"><h2>Internet</h2><span class="dot" id="n-dot"></span><span id="n-state">Verificando…</span></div>
-        <div class="nfig">
-          <div><small>Download</small><b id="n-down">–</b><i>Mbps</i></div>
-          <div><small>Upload</small><b id="n-up">–</b><i>Mbps</i></div>
-          <div><small>Latência</small><b id="n-ping">–</b><i>ms</i></div>
-        </div>
-        <small class="sub scap">Download nos últimos testes</small>
-        <div class="spark" id="n-spark" aria-label="Download nos últimos testes"></div>
-        <div class="nfoot"><span class="sub" id="n-info"></span><button class="pill" id="n-test">Testar velocidade</button></div>
-      </div>
+      <div class="card acts"><h2>Atividade recente</h2><ul class="log" id="log"></ul></div>
     </div>
   </section>
-  <section class="card energy">
-    <div class="etot"><h2>Consumo agora</h2><div class="big" id="watts">0<small>W</small></div><div class="sub" id="month"></div></div>
-    <div class="bars" id="bars"></div>
+
+  <section class="card net" id="net">
+    <div class="nl">
+      <h2>Internet</h2>
+      <div class="nst"><span class="dot" id="n-dot"></span><span id="n-state">Verificando…</span></div>
+      <span class="sub" id="n-info"></span>
+      <button class="pill" id="n-test">Testar velocidade</button>
+    </div>
+    <div class="nfig">
+      <div><small>Download</small><b id="n-down">–</b><i>Mbps</i></div>
+      <div><small>Upload</small><b id="n-up">–</b><i>Mbps</i></div>
+      <div><small>Latência</small><b id="n-ping">–</b><i>ms</i></div>
+    </div>
+    <div class="nsp"><small class="sub scap">Download nos últimos testes</small><div class="spark" id="n-spark" aria-label="Download nos últimos testes"></div></div>
   </section>
 
   <section class="rooms" id="rooms"></section>
-  <p class="note">Protótipo com dispositivos simulados: nada aqui controla aparelhos reais ainda. O consumo em watts é uma estimativa típica de cada aparelho. Os ajustes ficam salvos só neste aparelho.</p>
+  <p class="note">Protótipo com dispositivos simulados: nada aqui controla aparelhos reais ainda. Os ajustes ficam salvos só neste aparelho.</p>
 </div>
 
 <script>
@@ -344,12 +342,6 @@ function sync(){
   $('rs-quarto').innerHTML=`<b>${fmt(temp.quarto)} °C</b> · ${ar.on?'ar em '+ar.t+' °C':'ar desligado'}`;
   const cnt=DEVS.filter(d=>S[d.room+'.'+d.id].on).length;
   $('count').textContent=cnt+' de '+DEVS.length;
-  $('watts').innerHTML=Math.round(total).toLocaleString('pt-BR')+'<small>W</small>';
-  $('month').textContent='Se ficar assim 8 h por dia: cerca de R$ '+Math.round(total/1000*8*30*0.85).toLocaleString('pt-BR')+' no mês (tarifa de R$ 0,85/kWh)';
-  const mx=Math.max(total,1);
-  $('bars').innerHTML='<div class="bcol"><h3 class="byd">Por cômodo</h3>'+ROOMS.map(r=>`<div class="bar"><span>${r.name}</span><i><em style="width:${(per[r.id]||0)/mx*100}%"></em></i><span>${Math.round(per[r.id]||0)} W</span></div>`).join('')+'</div>';
-  const top=DEVS.map(d=>({n:d.name,w:watts(d,S[d.room+'.'+d.id])})).filter(x=>x.w>0).sort((x,y)=>y.w-x.w).slice(0,4);
-  $('bars').innerHTML+=`<div class="bcol"><h3 class="byd">Por aparelho</h3>`+(top.length?top.map(x=>`<div class="bar"><span>${x.n}</span><i><em style="width:${x.w/mx*100}%;opacity:.55"></em></i><span>${Math.round(x.w)} W</span></div>`).join(''):'<p class="sub">Nada ligado agora.</p>')+'</div>';
   $('log').innerHTML=log.map(()=>`<li><time></time><span></span></li>`).join('');
   [...$('log').children].forEach((li,i)=>{li.firstChild.textContent=log[i].t;li.lastChild.textContent=log[i].m;});
   document.querySelectorAll('.scene').forEach(b=>{const c=SCENES.find(x=>x.id===b.dataset.scene);b.classList.toggle('act',Object.entries(c.set).every(([k,v])=>Object.entries(v).every(([a,x])=>S[k][a]===x)));});
