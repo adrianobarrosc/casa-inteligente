@@ -60,7 +60,8 @@ h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
 .big small{font-size:20px;color:var(--muted);margin-left:4px}
 .sub{color:var(--muted);font-size:14px}
 .bars{margin-top:14px;display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:14px}
+.byd{margin-top:8px;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(6em,10.5em) minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:14px}
 .bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .bar i em{display:block;height:100%;background:var(--red);border-radius:5px;transition:width .4s}
 .bar span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -217,15 +218,14 @@ const DEVS=[
  {room:'quarto',id:'usb',type:'plug',ext:1,g:'as',name:'Portas USB',w:10}
 ];
 const DEF={
- 'sala.tv':{on:false,vol:18,src:'Apple TV'},'sala.atv':{on:false,app:'Netflix',play:false},'sala.som':{on:false},
+ 'sala.tv':{on:false,vol:18,src:'TV aberta'},'sala.atv':{on:false,app:'Netflix',play:false},'sala.som':{on:false},
  'quarto.ar':{on:true,t:23,mode:'Frio',fan:'Auto'},'quarto.abajur':{on:true,b:40,tone:'Quente'},'quarto.umid':{on:true},'quarto.rapida':{on:true},'quarto.usb':{on:false}
 };
-const OPT={src:['Apple TV','TV aberta','Netflix','YouTube'],app:['Apple TV+','Netflix','YouTube','Música'],mode:['Frio','Ventilar','Seco','Auto'],fan:['Baixa','Média','Alta','Auto'],tone:['Quente','Neutra','Fria']};
+const OPT={src:['TV aberta','YouTube','Y7','Switch'],app:['Apple TV+','Netflix','YouTube','Música'],mode:['Frio','Ventilar','Seco','Auto'],fan:['Baixa','Média','Alta','Auto'],tone:['Quente','Neutra','Fria']};
+const HDMI=['Y7','Switch'];
 const SCENES=[
- {id:'chegar',name:'Chegar em casa',d:'Ar a 22°, abajur aceso',set:{'quarto.ar':{on:true,t:22,mode:'Frio'},'quarto.abajur':{on:true,b:60,tone:'Neutra'}}},
- {id:'cinema',name:'Cinema',d:'TV na Apple TV com soundbar',set:{'sala.tv':{on:true,src:'Apple TV'},'sala.atv':{on:true,play:true},'sala.som':{on:true}}},
- {id:'dormir',name:'Dormir',d:'Sala desligada, ar a 24°, umidificador',set:{'sala.tv':{on:false},'sala.atv':{on:false,play:false},'sala.som':{on:false},'quarto.ar':{on:true,t:24,mode:'Auto',fan:'Baixa'},'quarto.abajur':{on:false},'quarto.umid':{on:true},'quarto.rapida':{on:true}}},
- {id:'sair',name:'Sair de casa',d:'Desliga tudo, menos o carregador',set:{'sala.tv':{on:false},'sala.atv':{on:false,play:false},'sala.som':{on:false},'quarto.ar':{on:false},'quarto.abajur':{on:false},'quarto.umid':{on:false},'quarto.usb':{on:false}}}
+ {id:'cinema',name:'Cinema',d:'Liga a soundbar e a Apple TV 4K',set:{'sala.som':{on:true},'sala.atv':{on:true}}},
+ {id:'dormir',name:'Dormir',d:'Liga o ar e o abajur no mínimo, luz amarelada',set:{'quarto.ar':{on:true},'quarto.abajur':{on:true,b:1,tone:'Quente'}}}
 ];
 const KEY='painel-casa-v2';
 let S=JSON.parse(JSON.stringify(DEF)),temp={},log=[];
@@ -233,6 +233,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.s){for(const k
 const two=n=>String(n).padStart(2,'0');
 const hm=(m=0)=>{const d=new Date(Date.now()-m*60000);return two(d.getHours())+':'+two(d.getMinutes())};
 if(!log.length)log=[{t:hm(3),m:'Abajur (Quarto) ligado'},{t:hm(25),m:'Ar-condicionado (Quarto) em 23 °C'},{t:hm(90),m:'Carregamento rápido (Quarto) ligado'}];
+for(const k in S)for(const a in OPT)if(a in S[k]&&!OPT[a].includes(S[k][a]))S[k][a]=DEF[k][a];
 ROOMS.forEach(r=>temp[r.id]=r.start);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S,log}))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -250,7 +251,7 @@ function watts(d,s){
 }
 function status(d,s){
   const sf=d.g==='as'?'as':d.g==='a'?'a':'o';if(!s.on)return d.type==='atv'?'Em repouso':'Desligad'+sf;
-  if(d.type==='tv')return s.src+' · volume '+s.vol+(S['sala.som'].on?' · som pela soundbar':'');
+  if(d.type==='tv')return s.src+(HDMI.includes(s.src)?' (HDMI)':'')+' · volume '+s.vol+(S['sala.som'].on?' · som pela soundbar':'');
   if(d.type==='atv')return s.app+' · '+(s.play?'reproduzindo':'pausado');
   if(d.type==='ac')return s.mode+' · '+s.t+' °C · ventilação '+s.fan.toLowerCase();
   if(d.type==='lamp')return 'Ligado · '+s.b+'% · luz '+s.tone.toLowerCase();
@@ -317,6 +318,8 @@ function sync(){
   $('month').textContent='Se ficar assim 8 h por dia: cerca de R$ '+Math.round(total/1000*8*30*0.85).toLocaleString('pt-BR')+' no mês (tarifa de R$ 0,85/kWh)';
   const mx=Math.max(total,1);
   $('bars').innerHTML=ROOMS.map(r=>`<div class="bar"><span>${r.name}</span><i><em style="width:${(per[r.id]||0)/mx*100}%"></em></i><span>${Math.round(per[r.id]||0)} W</span></div>`).join('');
+  const top=DEVS.map(d=>({n:d.name,w:watts(d,S[d.room+'.'+d.id])})).filter(x=>x.w>0).sort((x,y)=>y.w-x.w).slice(0,4);
+  $('bars').innerHTML+=`<h3 class="byd">Por aparelho</h3>`+(top.length?top.map(x=>`<div class="bar"><span>${x.n}</span><i><em style="width:${x.w/mx*100}%;opacity:.55"></em></i><span>${Math.round(x.w)} W</span></div>`).join(''):'<p class="sub">Nada ligado agora.</p>');
   $('log').innerHTML=log.map(()=>`<li><time></time><span></span></li>`).join('');
   [...$('log').children].forEach((li,i)=>{li.firstChild.textContent=log[i].t;li.lastChild.textContent=log[i].m;});
   document.querySelectorAll('.scene').forEach(b=>{const c=SCENES.find(x=>x.id===b.dataset.scene);b.classList.toggle('act',Object.entries(c.set).every(([k,v])=>Object.entries(v).every(([a,x])=>S[k][a]===x)));});

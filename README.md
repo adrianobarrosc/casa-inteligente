@@ -9,12 +9,12 @@ Painel de controle da casa inteligente, com a **Sala** e o **Quarto**. Por enqua
 | Cômodo | Aparelho | Controlado hoje por |
 | --- | --- | --- |
 | Sala | Soundbar (ligada numa tomada inteligente) | Smart Life |
-| Sala | TV LG | LG ThinQ |
+| Sala | TV LG (entradas: TV aberta, YouTube, Y7 e Switch, esses dois pelo HDMI) | LG ThinQ |
 | Sala | Apple TV 4K | Apple Home |
 | Quarto | Ar-condicionado | Controle Inteligente Positivo |
 | Quarto | Extensão inteligente: abajur (lâmpada inteligente Positivo), umidificador, carregamento rápido e portas USB | Coibeu Smart |
 
-O painel tem uma planta baixa que reage aos comandos, cenas (Chegar em casa, Cinema, Dormir e Sair de casa), consumo estimado em watts e a atividade recente. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
+O painel tem uma planta baixa que reage aos comandos, duas cenas (Cinema: soundbar e Apple TV 4K; Dormir: ar e abajur no brilho mínimo, luz amarelada), consumo estimado em watts e a atividade recente. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
 
 ## Abrir no computador
 
