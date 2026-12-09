@@ -1,0 +1,63 @@
+# Minha casa
+
+Painel de controle da casa inteligente, com a **Sala** e o **Quarto**. Por enquanto é uma **simulação**: os botões mudam a tela, mas ainda não comandam os aparelhos de verdade.
+
+É uma página única (`index.html`), sem build e sem dependências, que pode ser instalada como app no celular, no tablet ou no computador.
+
+## Aparelhos
+
+| Cômodo | Aparelho | Controlado hoje por |
+| --- | --- | --- |
+| Sala | Soundbar (ligada numa tomada inteligente) | Smart Life |
+| Sala | TV LG | LG ThinQ |
+| Sala | Apple TV 4K | Apple Home |
+| Quarto | Ar-condicionado | Controle Inteligente Positivo |
+| Quarto | Extensão inteligente: abajur (lâmpada inteligente Positivo), umidificador, carregamento rápido e portas USB | Coibeu Smart |
+
+O painel tem uma planta baixa que reage aos comandos, cenas (Chegar em casa, Cinema, Dormir e Sair de casa), consumo estimado em watts e a atividade recente. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
+
+## Abrir no computador
+
+Basta abrir o `index.html` no navegador. Para testar o modo app e o funcionamento offline, sirva a pasta por HTTP:
+
+```bash
+python3 -m http.server 8000
+# e abra http://localhost:8000
+```
+
+## Publicar com GitHub Pages
+
+1. No repositório, vá em **Settings → Pages**.
+2. Em **Build and deployment**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`, e salve.
+3. Em um ou dois minutos o painel fica em `https://adrianobarrosc.github.io/casa-inteligente/`.
+
+Cada `git push` na `main` atualiza o site.
+
+## Instalar nos aparelhos
+
+- **iPhone ou iPad (Safari):** abra o endereço, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**.
+- **Android (Chrome):** abra o endereço, toque no menu **⋮** e depois em **Instalar app** (ou **Adicionar à tela inicial**).
+- **Computador (Chrome ou Edge):** clique no ícone de instalar na barra de endereço.
+
+O app abre em tela cheia e funciona mesmo sem internet, porque o `sw.js` guarda uma cópia no aparelho. Ao publicar uma mudança, ele busca a versão nova na próxima vez que o app abrir com internet.
+
+## Arquivos
+
+| Arquivo | Para que serve |
+| --- | --- |
+| `index.html` | O painel inteiro: visual, planta, aparelhos e cenas |
+| `manifest.webmanifest` | Nome, cores e ícones do app instalado |
+| `sw.js` | Cópia offline do app |
+| `icons/` | Ícones do app |
+
+## Como adaptar
+
+No `index.html`, dentro do `<script>`:
+
+- `DEVS` lista os aparelhos de cada cômodo (nome, tipo, app que controla e consumo típico em watts).
+- `DEF` é o estado inicial de cada aparelho.
+- `SCENES` define as cenas e o que cada uma liga ou desliga.
+
+## Próximo passo: controlar os aparelhos de verdade
+
+Uma página estática não consegue falar direto com Smart Life, ThinQ, Coibeu ou a Apple TV. O caminho mais comum é ter um servidor na rede de casa que reúna todos eles, como o [Home Assistant](https://www.home-assistant.io/), e fazer o painel chamar a API dele no lugar da simulação.
