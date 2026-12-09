@@ -14,7 +14,13 @@ Painel de controle da casa inteligente, com a **Sala** e o **Quarto**. Por enqua
 | Quarto | Ar-condicionado | Controle Inteligente Positivo |
 | Quarto | Extensão inteligente: abajur (lâmpada inteligente Positivo), umidificador, carregamento rápido e portas USB | Coibeu Smart |
 
-O painel tem uma planta baixa que reage aos comandos, duas cenas (Cinema: soundbar e Apple TV 4K; Dormir: ar e abajur no brilho mínimo, luz amarelada), consumo estimado em watts e a atividade recente. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
+O painel tem uma planta baixa que reage aos comandos, duas cenas (Cinema: soundbar e Apple TV 4K; Dormir: ar e abajur no brilho mínimo, luz amarelada), consumo estimado em watts, a atividade recente e um monitor de internet. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
+
+## Monitor de internet
+
+O cartão **Internet** mostra se o aparelho está conectado (e, no Android, se é Wi-Fi ou dados móveis) e mede download, upload e latência usando o servidor público de teste da Cloudflare (`speed.cloudflare.com`). O teste roda ao tocar em **Testar velocidade** e sozinho a cada 30 minutos com o painel aberto. Cada teste baixa cerca de 15 MB e envia 4 MB.
+
+A medição é feita pelo próprio aparelho que está com o painel aberto, então um celular longe do roteador vai medir menos que a velocidade contratada. Se o navegador bloquear o teste (por exemplo, abrindo o arquivo direto do computador), o cartão mostra valores simulados e avisa "simulado".
 
 ## Abrir no computador
 
