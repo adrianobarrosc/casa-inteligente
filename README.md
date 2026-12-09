@@ -16,6 +16,10 @@ Painel de controle da casa inteligente, com a **Sala** e o **Quarto**. Por enqua
 
 O painel tem uma planta baixa que reage aos comandos, duas cenas (Cinema: soundbar e Apple TV 4K; Dormir: ar e abajur no brilho mínimo, luz amarelada), a atividade recente e um monitor de internet. Os ajustes ficam salvos no próprio aparelho (`localStorage`).
 
+## Temperatura
+
+"Sensação lá fora" é a sensação térmica atual em Cajueiro Seco, Jaboatão dos Guararapes (PE), vinda do [Open-Meteo](https://open-meteo.com/) (gratuito, sem chave) e atualizada a cada 15 minutos. A Sala usa esse mesmo valor. As coordenadas ficam na constante `WURL` do `index.html`.
+
 ## Monitor de internet
 
 O cartão **Internet** mostra se o aparelho está conectado (e, no Android, se é Wi-Fi ou dados móveis) e mede download, upload e latência usando o servidor público de teste da Cloudflare (`speed.cloudflare.com`). O teste roda ao tocar em **Testar velocidade** e sozinho a cada 30 minutos com o painel aberto. Cada teste baixa cerca de 15 MB e envia 4 MB.

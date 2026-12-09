@@ -144,7 +144,7 @@ button:focus-visible,input:focus-visible,.tag:focus-visible{outline:3px solid va
     </div>
     <div class="meta">
       <div>Agora <b id="clock">--:--</b></div>
-      <div>Lá fora <b>29 °C</b></div>
+      <div title="Sensação térmica em Cajueiro Seco, Jaboatão dos Guararapes">Sensação lá fora <b id="out">–</b></div>
       <div>Ligados <b id="count">0</b></div>
     </div>
   </header>
@@ -262,6 +262,13 @@ const hm=(m=0)=>{const d=new Date(Date.now()-m*60000);return two(d.getHours())+'
 if(!log.length)log=[{t:hm(3),m:'Abajur (Quarto) ligado'},{t:hm(25),m:'Ar-condicionado (Quarto) em 23 °C'},{t:hm(90),m:'Carregamento rápido (Quarto) ligado'}];
 for(const k in S)for(const a in OPT)if(a in S[k]&&!OPT[a].includes(S[k][a]))S[k][a]=DEF[k][a];
 ROOMS.forEach(r=>temp[r.id]=r.start);
+// Clima: sensação térmica em Cajueiro Seco (Jaboatão dos Guararapes, PE) pelo Open-Meteo, sem chave.
+const WX='painel-casa-clima-v1',WURL='https://api.open-meteo.com/v1/forecast?latitude=-8.1636&longitude=-34.9276&current=apparent_temperature&timezone=America%2FRecife';
+let out=null;try{const c=JSON.parse(localStorage.getItem(WX)||'null');if(c&&Date.now()-c.t<6*3600000)out=c.v;}catch(e){}
+temp.sala=out;
+async function clima(){
+  try{const j=await fetch(WURL,{cache:'no-store'}).then(r=>r.json());const v=j.current&&j.current.apparent_temperature;if(typeof v==='number'){out=Math.round(v*10)/10;temp.sala=out;try{localStorage.setItem(WX,JSON.stringify({v:out,t:Date.now()}))}catch(e){}sync();}}catch(e){}
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S,log}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -335,9 +342,11 @@ function sync(){
   $('ac-quarto').querySelector('.breeze').classList.toggle('on',S['quarto.ar'].on);
   // leituras
   const ar=S['quarto.ar'];
-  $('tag-sala').textContent=fmt(temp.sala)+' °C';
+  const tf=v=>v==null?'–':fmt(v)+' °C';
+  $('out').textContent=tf(out);
+  $('tag-sala').textContent=tf(temp.sala);
   $('tag-quarto').textContent=fmt(temp.quarto)+' °C';
-  $('rs-sala').innerHTML=`<b>${fmt(temp.sala)} °C</b> · ${tv.on?'TV ligada em '+tv.src:'TV desligada'}`;
+  $('rs-sala').innerHTML=`<b>${tf(temp.sala)}</b> · ${tv.on?'TV ligada em '+tv.src:'TV desligada'}`;
   $('rs-quarto').innerHTML=`<b>${fmt(temp.quarto)} °C</b> · ${ar.on?'ar em '+ar.t+' °C':'ar desligado'}`;
   const cnt=DEVS.filter(d=>S[d.room+'.'+d.id].on).length;
   $('count').textContent=cnt+' de '+DEVS.length;
@@ -366,10 +375,11 @@ document.addEventListener('change',e=>{const r=e.target;if(!r.dataset||!r.datase
 
 setInterval(()=>{
   const a=S['quarto.ar'],r=ROOMS[1];
-  const goal=a.on&&a.mode!=='Ventilar'?a.t:r.start;const dl=goal-temp.quarto;
+  const goal=a.on&&a.mode!=='Ventilar'?a.t:(out??r.start);const dl=goal-temp.quarto;
   temp.quarto=Math.round((temp.quarto+Math.sign(dl)*Math.min(Math.abs(dl),.1))*10)/10;
   sync();
 },3000);
+clima();setInterval(clima,15*60000);
 if(S['quarto.ar'].on)temp.quarto=Math.round((26.4+(S['quarto.ar'].t-26.4)*.6)*10)/10;
 sync();
 }
