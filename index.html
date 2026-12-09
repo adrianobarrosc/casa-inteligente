@@ -218,7 +218,7 @@ const DEVS=[
  {room:'quarto',id:'usb',type:'plug',ext:1,g:'as',name:'Portas USB',w:10}
 ];
 const DEF={
- 'sala.tv':{on:false,vol:18,src:'TV aberta'},'sala.atv':{on:false,app:'Netflix',play:false},'sala.som':{on:false},
+ 'sala.tv':{on:false,vol:18,src:'TV aberta'},'sala.atv':{on:false,app:'Netflix',play:false,vol:20},'sala.som':{on:false},
  'quarto.ar':{on:true,t:23,mode:'Frio',fan:'Auto'},'quarto.abajur':{on:true,b:40,tone:'Quente'},'quarto.umid':{on:true},'quarto.rapida':{on:true},'quarto.usb':{on:false}
 };
 const OPT={src:['TV aberta','YouTube','Y7','Switch'],app:['Apple TV+','Netflix','YouTube','Música'],mode:['Frio','Ventilar','Seco','Auto'],fan:['Baixa','Média','Alta','Auto'],tone:['Quente','Neutra','Fria']};
@@ -252,7 +252,7 @@ function watts(d,s){
 function status(d,s){
   const sf=d.g==='as'?'as':d.g==='a'?'a':'o';if(!s.on)return d.type==='atv'?'Em repouso':'Desligad'+sf;
   if(d.type==='tv')return s.src+(HDMI.includes(s.src)?' (HDMI)':'')+' · volume '+s.vol+(S['sala.som'].on?' · som pela soundbar':'');
-  if(d.type==='atv')return s.app+' · '+(s.play?'reproduzindo':'pausado');
+  if(d.type==='atv')return s.app+' · '+(s.play?'reproduzindo':'pausado')+' · volume '+s.vol;
   if(d.type==='ac')return s.mode+' · '+s.t+' °C · ventilação '+s.fan.toLowerCase();
   if(d.type==='lamp')return 'Ligado · '+s.b+'% · luz '+s.tone.toLowerCase();
   return 'Ligad'+sf+' · '+d.w+' W';
@@ -263,7 +263,7 @@ function ctlHTML(d){
   const k=d.room+'.'+d.id;
   let c='';
   if(d.type==='tv')c=`<div class="ctl">${seg(k,'src')}</div>`+range(d,k,'vol','Volume',0,50);
-  if(d.type==='atv')c=`<div class="ctl">${seg(k,'app')}<button class="pill" id="pp-${d.room}-${d.id}" data-k="${k}" data-a="play"></button></div>`;
+  if(d.type==='atv')c=`<div class="ctl">${seg(k,'app')}<button class="pill" id="pp-${d.room}-${d.id}" data-k="${k}" data-a="play"></button></div>`+range(d,k,'vol','Volume',0,50);
   if(d.type==='ac')c=`<div class="ctl"><span class="step"><button data-k="${k}" data-a="t-" aria-label="Diminuir temperatura">−</button><b id="t-${d.room}-${d.id}"></b><button data-k="${k}" data-a="t+" aria-label="Aumentar temperatura">+</button></span>${seg(k,'mode')}</div><div class="ctl"><label>Ventilação</label>${seg(k,'fan')}</div>`;
   if(d.type==='lamp')c=range(d,k,'b','Brilho',1,100)+`<div class="ctl"><label>Cor da luz</label>${seg(k,'tone')}</div>`;
   return `<div class="dev${d.ext?' sock':''}"><div class="drow"><div><h3>${d.name}</h3><p id="st-${d.room}-${d.id}"></p>${d.app?`<p class="app">${d.app}</p>`:''}</div><button class="sw" role="switch" id="sw-${d.room}-${d.id}" data-k="${k}" data-a="on" aria-label="Ligar ${d.name}"></button></div>${c}</div>`;
