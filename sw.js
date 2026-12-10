@@ -1,6 +1,6 @@
 // Guarda o painel no aparelho para abrir mesmo sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo.
-const CACHE = 'minha-casa-v7';
+const CACHE = 'minha-casa-v8';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 
 self.addEventListener('install', e => {

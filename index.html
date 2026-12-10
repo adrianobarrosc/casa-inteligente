@@ -134,6 +134,23 @@ button:focus-visible,input:focus-visible,.tag:focus-visible{outline:3px solid va
 .ext .dev:last-child{padding-bottom:14px}
 .pill{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .pill:disabled{opacity:.45;cursor:default}
+.hab{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;font:500 14px Inter,sans-serif;cursor:pointer;align-self:center}
+.hab:hover{border-color:var(--ink)}
+.dot.wait{background:#e0a21a}
+.lv{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#1f9d55;color:#fff;font:600 11px/1.4 Inter,sans-serif;vertical-align:2px;letter-spacing:.02em}
+dialog.had{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:22px;width:min(640px,94vw);max-height:90vh}
+dialog.had::backdrop{background:var(--shade)}
+.had h2{margin-bottom:6px}
+.had p{margin:6px 0;color:var(--muted);font-size:14px}
+.had a{color:inherit}
+.fld{display:grid;gap:4px;margin-top:12px;font-size:14px;color:var(--muted)}
+.fld input,.fld select,.mrow select{font:15px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--floor);color:var(--ink);width:100%}
+.hbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hst{margin-top:12px;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center}
+.hst.err{color:var(--red)}
+.mrow{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr);gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.mrow .sub2{grid-column:2;display:grid;grid-template-columns:minmax(6em,8em) minmax(0,1fr);gap:6px 10px;align-items:center;color:var(--muted);font-size:13px}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}.mrow .sub2{grid-column:1}}
 </style>
 </head>
 <body>
@@ -146,6 +163,7 @@ button:focus-visible,input:focus-visible,.tag:focus-visible{outline:3px solid va
       <div>Agora <b id="clock">--:--</b></div>
       <div title="Sensação térmica em Cajueiro Seco, Jaboatão dos Guararapes">Sensação lá fora <b id="out">–</b></div>
       <div>Ligados <b id="count">0</b></div>
+      <button class="hab" id="ha-btn" aria-haspopup="dialog"><span class="dot" id="ha-dot"></span><span id="ha-txt">Simulação</span></button>
     </div>
   </header>
 
@@ -228,8 +246,20 @@ button:focus-visible,input:focus-visible,.tag:focus-visible{outline:3px solid va
   </section>
 
   <section class="rooms" id="rooms"></section>
-  <p class="note">Protótipo com dispositivos simulados: nada aqui controla aparelhos reais ainda. Os ajustes ficam salvos só neste aparelho.</p>
+  <p class="note" id="ha-note">Modo simulado: nada aqui controla aparelhos reais ainda. Toque em “Simulação” no topo para conectar ao Home Assistant.</p>
 </div>
+<dialog class="had" id="ha-dlg" aria-labelledby="ha-h">
+  <form method="dialog" id="ha-form">
+    <h2 id="ha-h">Home Assistant</h2>
+    <p>Conecte o painel ao seu Home Assistant para comandar os aparelhos de verdade. O endereço e o token ficam salvos só neste aparelho. Passo a passo no <a href="https://github.com/adrianobarrosc/casa-inteligente/blob/main/HOME-ASSISTANT.md" target="_blank" rel="noopener">guia</a>.</p>
+    <label class="fld">Endereço do Home Assistant<input id="ha-url" type="url" placeholder="http://homeassistant.local:8123" autocomplete="off" spellcheck="false"></label>
+    <label class="fld">Token de acesso de longa duração<input id="ha-tok" type="password" placeholder="Perfil → Segurança → Criar token" autocomplete="off" spellcheck="false"></label>
+    <div class="hbtn"><button type="button" class="pill" id="ha-go">Conectar</button><button type="button" class="pill" id="ha-off">Desconectar e voltar à simulação</button></div>
+    <div class="hst" id="ha-st"></div>
+    <div id="ha-map"></div>
+    <div class="hbtn"><button class="pill" value="close">Fechar</button></div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -300,7 +330,7 @@ function ctlHTML(d){
   if(d.type==='atv')c=`<div class="ctl">${seg(k,'app')}<button class="pill" id="pp-${d.room}-${d.id}" data-k="${k}" data-a="play"></button></div>`+range(d,k,'vol','Volume',0,50);
   if(d.type==='ac')c=`<div class="ctl"><span class="step"><button data-k="${k}" data-a="t-" aria-label="Diminuir temperatura">−</button><b id="t-${d.room}-${d.id}"></b><button data-k="${k}" data-a="t+" aria-label="Aumentar temperatura">+</button></span>${seg(k,'mode')}</div><div class="ctl"><label>Ventilação</label>${seg(k,'fan')}</div>`;
   if(d.type==='lamp')c=range(d,k,'b','Brilho',1,100)+`<div class="ctl"><label>Cor da luz</label>${seg(k,'tone')}</div>`;
-  return `<div class="dev${d.ext?' sock':''}"><div class="drow"><div><h3>${d.name}</h3><p id="st-${d.room}-${d.id}"></p>${d.app?`<p class="app">${d.app}</p>`:''}</div><button class="sw" role="switch" id="sw-${d.room}-${d.id}" data-k="${k}" data-a="on" aria-label="Ligar ${d.name}"></button></div>${c}</div>`;
+  return `<div class="dev${d.ext?' sock':''}"><div class="drow"><div><h3>${d.name}<span class="lv" id="lv-${d.room}-${d.id}" hidden title="Comandado pelo Home Assistant">HA</span></h3><p id="st-${d.room}-${d.id}"></p>${d.app?`<p class="app">${d.app}</p>`:''}</div><button class="sw" role="switch" id="sw-${d.room}-${d.id}" data-k="${k}" data-a="on" aria-label="Ligar ${d.name}"></button></div>${c}</div>`;
 }
 $('rooms').innerHTML=ROOMS.map(r=>{
   const own=DEVS.filter(d=>d.room===r.id&&!d.ext).map(ctlHTML).join('');
@@ -316,7 +346,10 @@ function sync(){
   DEVS.forEach(d=>{
     const k=d.room+'.'+d.id,s=S[k],p=d.room+'-'+d.id,w=watts(d,s);
     total+=w;per[d.room]=(per[d.room]||0)+w;
-    $('st-'+p).textContent=status(d,s);
+    let stx=status(d,s);
+    if(wsState==='ok'&&ent(k)){const he=ents[ent(k)];if(!he)stx='Entidade não encontrada no Home Assistant';else if(he.state==='unavailable')stx='Indisponível no Home Assistant';}
+    $('st-'+p).textContent=stx;
+    $('lv-'+p).hidden=!live(k);
     $('sw-'+p).setAttribute('aria-checked',!!s.on);
     const r=$('r-'+p),v=$('v-'+p);
     if(r){const a=r.dataset.a;if(document.activeElement!==r)r.value=s[a];r.style.setProperty('--p',(s[a]-r.min)/(r.max-r.min)*100+'%');r.disabled=!s.on;v.textContent=s[a]+(a==='b'?'%':'');}
@@ -360,7 +393,7 @@ function sync(){
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).scrollIntoView({behavior:'smooth',block:'start'});return;}
   const sc=e.target.closest('[data-scene]');
-  if(sc){const c=SCENES.find(x=>x.id===sc.dataset.scene);for(const k in c.set)Object.assign(S[k],c.set[k]);note('Cena “'+c.name+'” ativada');sync();return;}
+  if(sc){const c=SCENES.find(x=>x.id===sc.dataset.scene);for(const k in c.set)Object.assign(S[k],c.set[k]);note('Cena “'+c.name+'” ativada');push();sync();return;}
   const b=e.target.closest('button[data-a]');if(!b||b.disabled||b.classList.contains('scene'))return;
   const k=b.dataset.k,a=b.dataset.a,s=S[k];
   if(a==='ext'){const on=!extKeys.some(x=>S[x].on);extKeys.forEach(x=>S[x].on=on);note('Extensão do quarto '+(on?'ligada':'desligada'));}
@@ -368,20 +401,171 @@ document.addEventListener('click',e=>{
   else if(a==='play'){s.play=!s.play;note(devName(k)+(s.play?': reproduzindo '+s.app:': pausado'));}
   else if(a==='t-'||a==='t+'){s.t=Math.min(30,Math.max(16,s.t+(a==='t+'?1:-1)));note(devName(k)+' em '+s.t+' °C');}
   else if(b.dataset.v){s[a]=b.dataset.v;note(devName(k)+': '+b.dataset.v);}
-  sync();
+  push();sync();
 });
 document.addEventListener('input',e=>{const r=e.target;if(!r.dataset||!r.dataset.k)return;S[r.dataset.k][r.dataset.a]=+r.value;sync();});
-document.addEventListener('change',e=>{const r=e.target;if(!r.dataset||!r.dataset.k)return;note(devName(r.dataset.k)+': '+(r.dataset.a==='b'?'brilho '+r.value+'%':'volume '+r.value));sync();});
+document.addEventListener('change',e=>{const r=e.target;if(!r.dataset||!r.dataset.k)return;note(devName(r.dataset.k)+': '+(r.dataset.a==='b'?'brilho '+r.value+'%':'volume '+r.value));push();sync();});
 
 setInterval(()=>{
+  if(realT)return;
   const a=S['quarto.ar'],r=ROOMS[1];
   const goal=a.on&&a.mode!=='Ventilar'?a.t:(out??r.start);const dl=goal-temp.quarto;
   temp.quarto=Math.round((temp.quarto+Math.sign(dl)*Math.min(Math.abs(dl),.1))*10)/10;
   sync();
 },3000);
 clima();setInterval(clima,15*60000);
+// ---------- Home Assistant ----------
+// Sem URL e token configurados, tudo continua simulado. Com eles, cada aparelho
+// ligado a uma entidade do HA passa a ser comandado e lido de verdade (API WebSocket).
+const HAK='painel-casa-ha-v1';
+let HA={url:'',token:'',map:{},src:{},app:{}};
+try{Object.assign(HA,JSON.parse(localStorage.getItem(HAK)||'{}'))}catch(e){}
+if(!HA.url&&location.pathname.startsWith('/local/'))HA.url=location.origin;
+const haSave=()=>{try{localStorage.setItem(HAK,JSON.stringify(HA))}catch(e){}};
+const DOM={tv:['media_player'],atv:['media_player'],plug:['switch','light','fan','input_boolean'],ac:['climate'],lamp:['light']};
+const HVAC={Frio:['cool'],Ventilar:['fan_only'],Seco:['dry'],Auto:['auto','heat_cool']};
+const FAN={Baixa:['low','Low','level_1','1'],Média:['medium','middle','mid','Medium','level_2','2'],Alta:['high','High','level_3','3'],Auto:['auto','Auto']};
+const TONE={Quente:2700,Neutra:4000,Fria:6000};
+const GUESS={'sala.tv':/^(?!.*apple).*(lg|webos|tv)/i,'sala.atv':/apple/i,'sala.som':/som|sound/i,'quarto.ar':/./,'quarto.abajur':/abajur|lamp|l[aâ]mpada/i,'quarto.umid':/umid/i,'quarto.rapida':/r[aá]pid|carreg/i,'quarto.usb':/usb/i};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let ws=null,wsState='off',wsMsg='',mid=0,pend={},ents={},retry=0,rtimer=null,realT=false,last=clone(S);
+const ent=k=>HA.map[k]||'';
+const live=k=>wsState==='ok'&&!!ent(k)&&!!ents[ent(k)];
+const pick=(list,c)=>c.find(x=>list&&list.includes(x))||c[0];
+const rev=(o,v)=>Object.keys(o).find(k=>o[k].includes(v));
+const fname=e=>(ents[e]&&ents[e].attributes.friendly_name)||e;
+
+// Estado do HA -> painel
+function fromHA(k,st){
+  const d=dev(k),s=S[k],a=st.attributes||{},on=!['off','standby','unavailable','unknown'].includes(st.state);
+  if(d.type==='plug')s.on=st.state==='on';
+  if(d.type==='tv'||d.type==='atv'){
+    s.on=on;if(typeof a.volume_level==='number')s.vol=Math.min(50,Math.round(a.volume_level*100));
+    const at=d.type==='tv'?'src':'app',m=d.type==='tv'?HA.src:HA.app,cur=a.source||a.app_name;
+    const lab=OPT[at].find(l=>(m[l]||l)===cur);if(lab)s[at]=lab;
+    if(d.type==='atv')s.play=st.state==='playing';
+  }
+  if(d.type==='ac'){
+    s.on=on;if(typeof a.temperature==='number')s.t=Math.min(30,Math.max(16,Math.round(a.temperature)));
+    const m=rev(HVAC,st.state);if(m)s.mode=m;const f=rev(FAN,a.fan_mode);if(f)s.fan=f;
+    if(typeof a.current_temperature==='number'){temp.quarto=a.current_temperature;realT=true;}
+  }
+  if(d.type==='lamp'){
+    s.on=st.state==='on';if(typeof a.brightness==='number')s.b=Math.max(1,Math.round(a.brightness/2.55));
+    const kv=a.color_temp_kelvin;if(kv)s.tone=kv<3300?'Quente':kv<5000?'Neutra':'Fria';
+  }
+  last[k]=clone(s);
+}
+// Painel -> HA: manda só o que mudou desde o último estado conhecido
+function toHA(k){
+  const d=dev(k),e=ent(k),s=S[k],p=last[k]||{},ch=a=>s[a]!==p[a],at=(ents[e]||{}).attributes||{},calls=[];
+  const c=(dom,svc,data)=>calls.push([dom,svc,data||{}]);
+  if(!s.on){if(ch('on'))c('homeassistant','turn_off');}
+  else{
+    if(d.type==='plug'&&ch('on'))c('homeassistant','turn_on');
+    if(d.type==='tv'||d.type==='atv'){
+      const sa=d.type==='tv'?'src':'app',m=d.type==='tv'?HA.src:HA.app;
+      if(ch('on'))c('media_player','turn_on');
+      if(ch(sa))c('media_player','select_source',{source:m[s[sa]]||s[sa]});
+      if(ch('vol'))c('media_player','volume_set',{volume_level:s.vol/100});
+      if(ch('play'))c('media_player',s.play?'media_play':'media_pause');
+    }
+    if(d.type==='ac'){
+      if(ch('on')||ch('mode'))c('climate','set_hvac_mode',{hvac_mode:pick(at.hvac_modes,HVAC[s.mode])});
+      if(ch('on')||ch('t'))c('climate','set_temperature',{temperature:s.t});
+      if(ch('fan'))c('climate','set_fan_mode',{fan_mode:pick(at.fan_modes,FAN[s.fan])});
+    }
+    if(d.type==='lamp'&&(ch('on')||ch('b')||ch('tone'))){
+      const cm=at.supported_color_modes||['color_temp'],data={};
+      if(cm.some(m=>m!=='onoff'))data.brightness_pct=s.b;
+      if(cm.some(m=>['color_temp','hs','xy','rgb','rgbw','rgbww'].includes(m)))data.color_temp_kelvin=TONE[s.tone];
+      c('light','turn_on',data);
+    }
+  }
+  last[k]=clone(s);
+  calls.forEach(([dom,svc,data])=>send({type:'call_service',domain:dom,service:svc,service_data:data,target:{entity_id:e}}).catch(err=>{
+    note('Home Assistant não executou: '+devName(k)+' ('+(err.message||'erro')+')');if(ents[e])fromHA(k,ents[e]);sync();
+  }));
+}
+function push(){for(const k in S){if(live(k)&&JSON.stringify(S[k])!==JSON.stringify(last[k]))toHA(k);else last[k]=clone(S[k]);}}
+function send(o){return new Promise((res,rej)=>{if(!ws||wsState!=='ok')return rej(new Error('sem conexão'));o.id=++mid;pend[o.id]={res,rej};ws.send(JSON.stringify(o));});}
+function connect(){
+  clearTimeout(rtimer);if(ws){ws.onclose=null;ws.close();ws=null;}
+  ents={};realT=false;
+  if(!HA.url||!HA.token){wsState='off';wsMsg='';haUI();return;}
+  if(location.protocol==='https:'&&/^http:/i.test(HA.url)){wsState='err';wsMsg='Esta página abriu em https e o navegador bloqueia endereços http. Use o endereço https do Home Assistant (por exemplo o do Home Assistant Cloud) ou abra o painel pelo próprio Home Assistant. Veja o guia.';haUI();return;}
+  wsState='wait';wsMsg='Conectando…';haUI();
+  try{ws=new WebSocket(HA.url.replace(/\/+$/,'').replace(/^http/i,'ws')+'/api/websocket');}catch(e){wsState='err';wsMsg='Endereço inválido.';ws=null;haUI();return;}
+  ws.onmessage=ev=>{
+    let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:HA.token}));
+    else if(m.type==='auth_invalid'){wsState='err';wsMsg='O Home Assistant recusou o token. Crie um novo em Perfil → Segurança.';ws.onclose=null;ws.close();ws=null;mapUI();haUI();}
+    else if(m.type==='auth_ok'){retry=0;wsState='ok';wsMsg='';ready();}
+    else if(m.type==='result'){const p=pend[m.id];if(p){delete pend[m.id];m.success?p.res(m.result):p.rej(new Error(m.error&&m.error.message||'erro'));}}
+    else if(m.type==='event'){const d=m.event&&m.event.data;if(d&&d.new_state){ents[d.entity_id]=d.new_state;let hit=false;for(const k in HA.map)if(HA.map[k]===d.entity_id&&S[k]){fromHA(k,d.new_state);hit=true;}if(hit)sync();}}
+  };
+  ws.onclose=()=>{ws=null;for(const i in pend){pend[i].rej(new Error('conexão caiu'));delete pend[i];}
+    if(wsState!=='err'){const was=wsState;wsState='wait';wsMsg=(was==='ok'?'Conexão perdida.':'Não consegui falar com o Home Assistant nesse endereço.')+' Tentando de novo…';rtimer=setTimeout(connect,Math.min(30000,2000*2**retry++));}
+    realT=false;mapUI();haUI();sync();};
+}
+async function ready(){
+  try{
+    await send({type:'subscribe_events',event_type:'state_changed'});
+    const st=await send({type:'get_states'});ents={};st.forEach(x=>ents[x.entity_id]=x);
+    guess();
+    for(const k in HA.map)if(S[k]&&ents[HA.map[k]])fromHA(k,ents[HA.map[k]]);
+  }catch(e){}
+  mapUI();haUI();sync();
+}
+// Na primeira conexão, sugere a entidade de cada aparelho pelo nome (dá para trocar na janela).
+function guess(){
+  const used=new Set(Object.values(HA.map));let n=0;
+  DEVS.forEach(d=>{const k=d.room+'.'+d.id;if(HA.map[k])return;
+    const c=Object.keys(ents).filter(e=>DOM[d.type].includes(e.split('.')[0])&&!used.has(e)&&GUESS[k].test(e+' '+fname(e)));
+    if(c.length===1){HA.map[k]=c[0];used.add(c[0]);n++;}});
+  if(n)haSave();
+}
+function opts(list,sel,empty){return `<option value="">${empty}</option>`+list.map(v=>`<option value="${esc(v[0])}"${v[0]===sel?' selected':''}>${esc(v[1])}</option>`).join('');}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function mapUI(){
+  const box=$('ha-map');
+  if(wsState!=='ok'){box.innerHTML='';return;}
+  box.innerHTML='<h3 style="margin:16px 0 4px">Aparelhos</h3><p>Escolha a entidade do Home Assistant de cada aparelho. Os que ficarem em “simulado” continuam só na tela.</p>'+DEVS.map(d=>{
+    const k=d.room+'.'+d.id,e=ent(k);
+    const list=Object.keys(ents).filter(x=>DOM[d.type].includes(x.split('.')[0])).sort().map(x=>[x,fname(x)+' · '+x]);
+    let sub='';
+    if((d.type==='tv'||d.type==='atv')&&ents[e]){
+      const at=d.type==='tv'?'src':'app',m=d.type==='tv'?HA.src:HA.app,sl=(ents[e].attributes.source_list||[]).map(v=>[v,v]);
+      sub=`<div class="sub2">${OPT[at].map(l=>`<span>${esc(l)}</span><select data-hs="${at}" data-l="${esc(l)}" aria-label="${esc(d.name)}: ${esc(l)}">${opts(sl,m[l]||(sl.some(v=>v[0]===l)?l:''),'(mesmo nome)')}</select>`).join('')}</div>`;
+    }
+    return `<div class="mrow"><span>${esc(d.name)} <span class="sub">(${ROOMS.find(r=>r.id===d.room).name})</span></span><select data-hk="${k}" aria-label="Entidade de ${esc(d.name)}">${opts(list,e,'— simulado —')}</select>${sub}</div>`;
+  }).join('');
+}
+function haUI(){
+  const n=DEVS.filter(d=>live(d.room+'.'+d.id)).length;
+  $('ha-dot').className='dot '+(wsState==='ok'?'ok':wsState==='wait'?'wait':wsState==='err'?'bad':'');
+  $('ha-txt').textContent=wsState==='ok'?'Home Assistant · '+n+' de '+DEVS.length:wsState==='wait'?'Conectando…':wsState==='err'?'Home Assistant: erro':'Simulação';
+  $('ha-note').textContent=wsState==='ok'?(n===DEVS.length?'Conectado ao Home Assistant: todos os aparelhos são reais.':'Conectado ao Home Assistant: '+n+' de '+DEVS.length+' aparelhos são reais (marcados com HA); os outros seguem simulados.'):'Modo simulado: nada aqui controla aparelhos reais ainda. Toque em “Simulação” no topo para conectar ao Home Assistant.';
+  const st=$('ha-st');st.className='hst'+(wsState==='err'?' err':'');
+  st.textContent=wsState==='ok'?'Conectado. '+Object.keys(ents).length+' entidades encontradas.':wsMsg;
+  $('ha-off').hidden=!HA.url&&!HA.token;
+}
+$('ha-btn').addEventListener('click',()=>{$('ha-url').value=HA.url;$('ha-tok').value=HA.token;mapUI();haUI();$('ha-dlg').showModal();});
+$('ha-go').addEventListener('click',()=>{
+  let u=$('ha-url').value.trim().replace(/\/+$/,'');if(u&&!/^https?:\/\//i.test(u))u='http://'+u;
+  HA.url=u;HA.token=$('ha-tok').value.trim();haSave();retry=0;
+  if(!HA.url||!HA.token){wsState='err';wsMsg='Preencha o endereço e o token.';haUI();return;}
+  connect();
+});
+$('ha-off').addEventListener('click',()=>{HA.url='';HA.token='';haSave();$('ha-url').value='';$('ha-tok').value='';connect();mapUI();sync();});
+$('ha-map').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.hk){const k=t.dataset.hk;if(t.value)HA.map[k]=t.value;else delete HA.map[k];if(ents[t.value])fromHA(k,ents[t.value]);mapUI();}
+  else if(t.dataset.hs){const m=t.dataset.hs==='src'?HA.src:HA.app;if(t.value)m[t.dataset.l]=t.value;else delete m[t.dataset.l];}
+  haSave();haUI();sync();
+});
 if(S['quarto.ar'].on)temp.quarto=Math.round((26.4+(S['quarto.ar'].t-26.4)*.6)*10)/10;
-sync();
+sync();connect();
 }
 </script>
 <script>

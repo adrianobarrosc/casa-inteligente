@@ -1,6 +1,6 @@
 # Minha casa
 
-Painel de controle da casa inteligente, com a **Sala** e o **Quarto**. Por enquanto é uma **simulação**: os botões mudam a tela, mas ainda não comandam os aparelhos de verdade.
+Painel de controle da casa inteligente, com a **Sala** e o **Quarto**. Sozinho, ele funciona em modo **simulado**: os botões mudam a tela, mas não comandam os aparelhos. Conectado a um [Home Assistant](HOME-ASSISTANT.md), ele comanda os aparelhos de verdade.
 
 É uma página única (`index.html`), sem build e sem dependências, que pode ser instalada como app no celular, no tablet ou no computador.
 
@@ -55,7 +55,8 @@ O app abre em tela cheia e funciona mesmo sem internet, porque o `sw.js` guarda 
 
 | Arquivo | Para que serve |
 | --- | --- |
-| `index.html` | O painel inteiro: visual, planta, aparelhos e cenas |
+| `index.html` | O painel inteiro: visual, planta, aparelhos, cenas e conexão com o Home Assistant |
+| `HOME-ASSISTANT.md` | Guia para instalar o Home Assistant e ligar o painel a ele |
 | `manifest.webmanifest` | Nome, cores e ícones do app instalado |
 | `sw.js` | Cópia offline do app |
 | `icons/` | Ícones do app |
@@ -68,6 +69,8 @@ No `index.html`, dentro do `<script>`:
 - `DEF` é o estado inicial de cada aparelho.
 - `SCENES` define as cenas e o que cada uma liga ou desliga.
 
-## Próximo passo: controlar os aparelhos de verdade
+## Controlar os aparelhos de verdade
 
-Uma página estática não consegue falar direto com Smart Life, ThinQ, Coibeu ou a Apple TV. O caminho mais comum é ter um servidor na rede de casa que reúna todos eles, como o [Home Assistant](https://www.home-assistant.io/), e fazer o painel chamar a API dele no lugar da simulação.
+Uma página estática não consegue falar direto com Smart Life, ThinQ, Coibeu ou a Apple TV. O painel usa o [Home Assistant](https://www.home-assistant.io/) como ponte: toque em **Simulação** no topo, informe o endereço do HA e um token de acesso, e escolha qual entidade do HA é cada aparelho. Os aparelhos sem entidade continuam simulados.
+
+O passo a passo, da instalação do Home Assistant às integrações de cada aparelho, está em [HOME-ASSISTANT.md](HOME-ASSISTANT.md).
